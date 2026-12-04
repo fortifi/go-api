@@ -187,6 +187,12 @@ type ClientService interface {
 	// PutOrdersOrderFidProductsOrderProductFidSetInitialTermContext set the initial term of a product on an order.
 	PutOrdersOrderFidProductsOrderProductFidSetInitialTermContext(ctx context.Context, params *PutOrdersOrderFidProductsOrderProductFidSetInitialTermParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*PutOrdersOrderFidProductsOrderProductFidSetInitialTermOK, error)
 
+	// PutOrdersOrderFidRecalculate recalculate an open order s tax and totals for its customer s current location.
+	PutOrdersOrderFidRecalculate(params *PutOrdersOrderFidRecalculateParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*PutOrdersOrderFidRecalculateOK, error)
+
+	// PutOrdersOrderFidRecalculateContext recalculate an open order s tax and totals for its customer s current location.
+	PutOrdersOrderFidRecalculateContext(ctx context.Context, params *PutOrdersOrderFidRecalculateParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*PutOrdersOrderFidRecalculateOK, error)
+
 	// PutOrdersOrderFidSetChargeID set a charge hive com charge ID on an order.
 	PutOrdersOrderFidSetChargeID(params *PutOrdersOrderFidSetChargeIDParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*PutOrdersOrderFidSetChargeIDOK, error)
 
@@ -1320,6 +1326,72 @@ func (a *Client) PutOrdersOrderFidProductsOrderProductFidSetInitialTermContext(c
 	//
 	// a default response is provided: fill this and return an error
 	unexpectedSuccess := result.(*PutOrdersOrderFidProductsOrderProductFidSetInitialTermDefault)
+
+	return nil, runtime.NewAPIError("unexpected success response: content available as default response in error", unexpectedSuccess, unexpectedSuccess.Code())
+}
+
+// PutOrdersOrderFidRecalculate recalculates an open order s tax and totals for its customer s current location.
+//
+// Set the customer's location first (PUT /customers/{customerFid}/location). The order takes the customer's current country, state, city and postal code..
+//
+// This method does not support injected context.
+// However, timeout and opentracing contexts are honored whenever enabled.
+//
+// If you need to pass a specific context, use [Client.PutOrdersOrderFidRecalculateContext] instead.
+func (a *Client) PutOrdersOrderFidRecalculate(params *PutOrdersOrderFidRecalculateParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*PutOrdersOrderFidRecalculateOK, error) {
+	var ctx context.Context
+	if params != nil && params.inner.ctx != nil {
+		ctx = params.inner.ctx
+	} else {
+		ctx = context.Background()
+	}
+
+	return a.PutOrdersOrderFidRecalculateContext(ctx, params, authInfo, opts...)
+}
+
+// PutOrdersOrderFidRecalculateContext recalculates an open order s tax and totals for its customer s current location.
+//
+// Set the customer's location first (PUT /customers/{customerFid}/location). The order takes the customer's current country, state, city and postal code..
+//
+// Do not use the deprecated [PutOrdersOrderFidRecalculateParams.Context] with this method: it would be ignored.
+func (a *Client) PutOrdersOrderFidRecalculateContext(ctx context.Context, params *PutOrdersOrderFidRecalculateParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*PutOrdersOrderFidRecalculateOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewPutOrdersOrderFidRecalculateParams()
+	}
+
+	op := &runtime.ClientOperation{
+		ID:                 "PutOrdersOrderFidRecalculate",
+		Method:             "PUT",
+		PathPattern:        "/orders/{orderFid}/recalculate",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &PutOrdersOrderFidRecalculateReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Client:             params.HTTPClient,
+	}
+
+	for _, opt := range opts {
+		opt(op)
+	}
+
+	result, err := a.transport.SubmitContext(ctx, op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*PutOrdersOrderFidRecalculateOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+	//
+	// a default response is provided: fill this and return an error
+	unexpectedSuccess := result.(*PutOrdersOrderFidRecalculateDefault)
 
 	return nil, runtime.NewAPIError("unexpected success response: content available as default response in error", unexpectedSuccess, unexpectedSuccess.Code())
 }
